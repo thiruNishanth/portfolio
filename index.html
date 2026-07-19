@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nishanth Kumar R — Engineer · Creator · Marketer</title>
+<meta name="description" content="An animated story portfolio of Nishanth Kumar R — an engineer who understands products, a marketer who understands people.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23ff6a2b'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='Georgia' fill='white'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --steel-bg:#0d1218;
+    --steel-2:#141b24;
+    --panel:#1e2733;
+    --line:#2d3b4b;
+    --accent:#ff6a2b;
+    --accent-soft:#ffb46b;
+    --mint:#3ad98a;
+    --screen:#9fe8ff;
+    --paper:#f5f1e8;
+    --paper-2:#ebe3d4;
+    --ink:#1b2430;
+    --navy:#13203a;
+    --muted:#8fa1b3;
+    --serif:"Georgia","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:auto;}
+  body{
+    font-family:var(--sans);
+    background:var(--steel-bg);
+    color:var(--paper);
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:#fff;}
+
+  /* ============ HUD ============ */
+  #progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);z-index:99;}
+  #hud{
+    position:fixed;top:22px;left:26px;z-index:98;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);
+    display:flex;align-items:center;gap:10px;
+    pointer-events:none;
+  }
+  #hud::before{content:"";width:26px;height:1px;background:var(--accent);display:block;}
+  #hud b{color:inherit;font-weight:600;}
+  #scrollHint{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    z-index:98;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);
+    animation:hint 1.8s ease-in-out infinite;pointer-events:none;
+  }
+  @keyframes hint{0%,100%{transform:translate(-50%,0);opacity:.9}50%{transform:translate(-50%,8px);opacity:.4}}
+
+  /* ============ SCENES (pinned) ============ */
+  .scene{position:relative;}
+  .scene .stage{
+    height:100vh;width:100%;
+    overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .scene svg{width:100%;height:100%;display:block;}
+  .cam{width:100%;height:100%;will-change:transform;}
+  .cam-pan{width:100%;height:100%;will-change:transform;}
+
+  /* scroll lengths per scene */
+  #scene-hero{height:380vh;}
+  #scene-machine{height:340vh;}
+  #scene-line{height:380vh;}
+  #scene-arm{height:320vh;}
+  #scene-desk{height:320vh;}
+  #scene-laptop{height:480vh;}
+  #scene-board{height:380vh;}
+  #scene-card{height:340vh;}
+
+  /* captions overlaid on scenes */
+  .cap{
+    position:absolute;left:50%;transform:translateX(-50%);
+    text-align:center;z-index:5;opacity:0;width:min(90vw,760px);
+    pointer-events:none;
+  }
+  .cap.top{top:12vh;} .cap.bottom{bottom:12vh;}
+  .cap .small{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:12px;}
+  .cap h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.4vw,40px);line-height:1.25;}
+  .cap.dark h3{color:var(--ink);}
+  .cap.dark .small{color:var(--accent);}
+
+  /* big name reveal */
+  #nameReveal{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:6;opacity:0;pointer-events:none;text-align:center;
+  }
+  #nameReveal .pre{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;}
+  #nameReveal h1{
+    font-family:var(--serif);font-weight:400;color:var(--ink);
+    font-size:clamp(38px,7vw,88px);line-height:1.02;letter-spacing:.01em;
+  }
+  #nameReveal .sub{margin-top:20px;font-size:clamp(13px,1.5vw,17px);color:#5b6b7d;letter-spacing:.04em;}
+
+  /* ============ LAPTOP SCREEN UI ============ */
+  #screenUI{
+    position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;
+    background:#0c1017;overflow:hidden;
+  }
+  #screenUI .bar{
+    position:absolute;top:0;left:0;right:0;height:52px;z-index:2;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px;
+    background:rgba(12,16,23,.92);border-bottom:1px solid #1d2836;
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);
+  }
+  #screenUI .bar .dots{display:flex;gap:6px;}
+  #screenUI .bar .dots i{width:10px;height:10px;border-radius:50%;background:#2b3a4d;display:block;}
+  #screenUI .bar .dots i:first-child{background:var(--accent);}
+  #uiStack{position:absolute;top:52px;left:0;right:0;padding:6vh 8vw;will-change:transform;}
+  .ui-h{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-soft);margin:6vh 0 3vh;}
+  .work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;}
+  .work{
+    aspect-ratio:4/3;border-radius:12px;position:relative;overflow:hidden;
+    display:flex;align-items:flex-end;padding:16px;
+    border:1px solid #223143;
+  }
+  .work span{font-size:13px;letter-spacing:.06em;color:#eaf2fa;z-index:1;}
+  .work em{position:absolute;top:14px;right:14px;font-style:normal;font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.55);}
+  .w1{background:linear-gradient(135deg,#ff6a2b,#c2255c);}
+  .w2{background:linear-gradient(135deg,#2e6df6,#7048e8);}
+  .w3{background:linear-gradient(135deg,#0ca678,#1098ad);}
+  .w4{background:linear-gradient(135deg,#f59f00,#e8590c);}
+  .w5{background:linear-gradient(135deg,#364fc7,#0b7285);}
+  .w6{background:linear-gradient(135deg,#5f3dc4,#d6336c);}
+  .feat{border:1px solid #223143;border-radius:14px;padding:26px;margin-bottom:18px;background:#101722;}
+  .feat h4{font-family:var(--serif);font-weight:400;font-size:24px;color:#eaf2fa;margin-bottom:8px;}
+  .feat p{font-size:14px;line-height:1.6;color:#8fa1b3;max-width:640px;}
+  .feat .tag{display:inline-block;margin-top:14px;margin-right:8px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-soft);border:1px solid #35455a;border-radius:99px;padding:5px 12px;}
+
+  /* ============ CHAPTER (regular) SECTIONS ============ */
+  .chapter{background:var(--paper);color:var(--ink);position:relative;padding:16vh 0;}
+  .chapter.dark{background:var(--steel-bg);color:var(--paper);}
+  .chapter .wrap{width:min(92vw,1060px);margin:0 auto;}
+  .kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .kicker::after{content:"";height:1px;flex:0 0 44px;background:var(--accent);opacity:.5;}
+  .chapter h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.6vw,56px);line-height:1.1;margin-bottom:4vh;}
+  .chapter p.lead{font-size:clamp(16px,1.8vw,20px);line-height:1.75;max-width:720px;color:#40506a;}
+  .chapter.dark p.lead{color:#a9bacb;}
+  .reveal{opacity:0;transform:translateY(36px);}
+
+  blockquote.big{
+    font-family:var(--serif);font-size:clamp(22px,3.2vw,36px);line-height:1.45;
+    max-width:840px;margin:6vh 0 4vh;color:var(--ink);
+  }
+  blockquote.big strong{color:var(--accent);font-weight:400;}
+
+  /* timeline */
+  .tl{margin-top:6vh;position:relative;padding-left:34px;}
+  .tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),#e0d7c4);}
+  .tl-item{position:relative;padding:0 0 5vh 24px;}
+  .tl-item::before{content:"";position:absolute;left:-32px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--accent);}
+  .tl-item .yr{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .tl-item h4{font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:6px;}
+  .tl-item p{color:#5a6a80;line-height:1.65;max-width:620px;font-size:15px;}
+
+  /* skills */
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;margin-top:6vh;}
+  .col-card{border:1px solid #e2d9c6;border-radius:16px;padding:28px;background:#fbf8f1;}
+  .chapter.dark .col-card{border-color:#25313f;background:#121a24;}
+  .col-card h4{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;}
+  .col-card li{list-style:none;padding:9px 0;border-bottom:1px dashed #e4dbc8;font-size:15px;color:#41506a;}
+  .chapter.dark .col-card li{border-color:#243140;color:#a9bacb;}
+  .col-card li:last-child{border-bottom:none;}
+
+  /* cards grid (awards / experiments) */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:6vh;}
+  .mini{border:1px solid #25313f;background:#121a24;border-radius:16px;padding:26px;}
+  .mini .n{font-family:var(--serif);font-size:30px;color:var(--accent);margin-bottom:14px;}
+  .mini h4{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:8px;color:var(--paper);}
+  .mini p{font-size:14px;line-height:1.6;color:#8fa1b3;}
+
+  /* values */
+  .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:6vh;}
+  .val{border-left:3px solid var(--accent);background:#fbf8f1;padding:20px 22px;font-family:var(--serif);font-size:19px;color:var(--ink);}
+
+  /* ============ BUSINESS CARD ============ */
+  #bizCard{
+    position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;
+  }
+  .card-face{
+    width:min(88vw,640px);aspect-ratio:1.75/1;border-radius:18px;
+    background:linear-gradient(140deg,#16233f 0%,#0e1830 60%,#0a1226 100%);
+    border:1px solid #2b3d63;box-shadow:0 40px 120px rgba(0,0,0,.6);
+    padding:clamp(20px,4vw,44px);position:relative;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .card-face::after{
+    content:"";position:absolute;top:-60%;left:-30%;width:60%;height:220%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);
+    transform:rotate(12deg);
+  }
+  .card-face .role{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-soft);}
+  .card-face h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,4.4vw,42px);color:#f2ecdf;margin-top:8px;}
+  .card-face .tag{font-size:clamp(11px,1.5vw,14px);color:#8fa1c3;margin-top:6px;}
+  .card-rows{display:grid;gap:8px;font-size:clamp(11px,1.6vw,14px);color:#c7d3e8;}
+  .card-rows span{color:var(--accent-soft);display:inline-block;width:78px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;}
+  .card-face .chip-line{position:absolute;right:clamp(20px,4vw,44px);top:clamp(20px,4vw,44px);width:44px;height:34px;border:1px solid #3a4f7c;border-radius:6px;
+    background:repeating-linear-gradient(90deg,#22335c 0 6px,#2c4070 6px 12px);}
+
+  footer{background:#0a0e14;color:#5c6c7e;text-align:center;padding:34px 6vw;font-size:12px;letter-spacing:.14em;}
+  footer b{color:var(--accent);font-weight:600;}
+
+  .edit-note{display:inline-block;margin-top:4vh;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#b3843c;border:1px dashed #b3843c;border-radius:8px;padding:8px 14px;}
+
+  @media (max-width:640px){
+    #hud{left:16px;top:16px;}
+    .cap.top{top:9vh;}.cap.bottom{bottom:9vh;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #scrollHint{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSteelG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10161f"/><stop offset="1" stop-color="#0b0f15"/>
+    </linearGradient>
+    <linearGradient id="gWarmG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#ece3d2"/>
+    </linearGradient>
+  </defs>
+</svg>
+<div id="progress"></div>
+<div id="hud"><b id="hudText">01 · Hero</b></div>
+<div id="scrollHint">Scroll to begin</div>
+
+<!-- ============================================================
+     SCENE 1 — HERO : the man, zoom into "THE ENGINEER" name tag
+============================================================ -->
+<section class="scene" id="scene-hero" data-chapter="01 · Hero">
+  <div class="stage">
+    <div class="cam" id="camHero">
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="A man standing in a factory">
+        <defs>
+          <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#10161f"/><stop offset="1" stop-color="#0b0f15"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="800" fill="url(#gSteelG)"/>
+        <!-- factory silhouette -->
+        <path d="M0 300 L90 300 L90 240 L170 300 L170 240 L250 300 L250 240 L330 300 L330 310 L520 310 L520 250 L560 250 L560 310 L1200 310 L1200 800 L0 800 Z" fill="#121924" opacity=".9"/>
+        <g fill="#1a2431">
+          <rect x="60" y="330" width="60" height="80" rx="4"/><rect x="150" y="330" width="60" height="80" rx="4"/>
+          <rect x="980" y="330" width="60" height="80" rx="4"/><rect x="1080" y="330" width="60" height="80" rx="4"/>
+        </g>
+        <rect x="0" y="716" width="1200" height="4" fill="#1f2937"/>
+        <rect x="0" y="720" width="1200" height="80" fill="#0a0e14"/>
+        <!-- hazard strip -->
+        <g opacity=".5">
+          <rect x="0" y="708" width="1200" height="8" fill="#151d28"/>
+        </g>
+        <!-- lamp cones -->
+        <g opacity=".08" fill="#ffdb99">
+          <polygon points="240,80 200,340 280,340"/>
+          <polygon points="960,80 920,340 1000,340"/>
+        </g>
+        <!-- THE MAN -->
+        <g id="heroMan">
+          <!-- legs -->
+          <rect x="580" y="556" width="17" height="152" rx="7" fill="#232f3d"/>
+          <rect x="606" y="556" width="17" height="152" rx="7" fill="#28364a"/>
+          <rect x="574" y="700" width="30" height="14" rx="6" fill="#0f141b"/>
+          <rect x="602" y="700" width="30" height="14" rx="6" fill="#0f141b"/>
+          <!-- torso / work shirt -->
+          <path d="M560 396 q42 -26 84 0 l8 150 q-50 18 -100 0 Z" fill="#8ea6bd"/>
+          <path d="M560 396 q42 -26 84 0 l3 56 q-46 14 -90 0 Z" fill="#9db4ca"/>
+          <!-- arms -->
+          <path d="M556 402 q-20 60 -12 128 l16 4 q2 -66 12 -120 Z" fill="#7e97af"/>
+          <path d="M648 402 q20 60 12 128 l-16 4 q-2 -66 -12 -120 Z" fill="#7e97af"/>
+          <circle cx="549" cy="540" r="9" fill="#e8b58f"/>
+          <circle cx="655" cy="540" r="9" fill="#e8b58f"/>
+          <!-- collar -->
+          <path d="M584 388 l18 16 l18 -16 l6 10 l-24 18 l-24 -18 Z" fill="#6d8399"/>
+          <!-- head -->
+          <circle cx="602" cy="348" r="37" fill="#e8b58f"/>
+          <path d="M566 340 q6 -34 36 -34 q30 0 36 34 q-18 -16 -36 -14 q-18 -2 -36 14" fill="#232a33"/>
+          <!-- pocket -->
+          <rect x="618" y="452" width="26" height="30" rx="3" fill="#7e97af"/>
+          <!-- NAME TAG -->
+          <g id="nameTag">
+            <rect x="566" y="430" width="62" height="22" rx="3" fill="#f6f3ee" stroke="#3c4b5c" stroke-width="1"/>
+            <rect x="566" y="430" width="62" height="6" rx="3" fill="#ff6a2b"/>
+            <text x="597" y="447" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.4" font-weight="bold" letter-spacing="1" fill="#1b2430">THE ENGINEER</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="cap top" id="hCap1"><div class="small">A story in fourteen chapters</div><h3>Every product you love began as someone's stubborn idea.</h3></div>
+    <div class="cap bottom" id="hCap2"><h3>This story begins with an engineer.</h3></div>
+    <div class="cap bottom" id="hCap3"><div class="small">Chapter 02</div><h3>He doesn't just study machines. He builds with them.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 2 — THE ENGINEER : sets the machine, it starts running
+============================================================ -->
+<section class="scene" id="scene-machine" data-chapter="02 · The Engineer">
+  <div class="stage">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Engineer starting a machine">
+      <rect width="1200" height="800" fill="url(#gSteelG)"/>
+      <rect x="0" y="700" width="1200" height="100" fill="#0a0e14"/>
+      <rect x="0" y="696" width="1200" height="4" fill="#1f2937"/>
+      <!-- steam -->
+      <g fill="#8fa1b3">
+        <circle id="steam1" cx="250" cy="230" r="16" opacity="0"/>
+        <circle id="steam2" cx="300" cy="200" r="22" opacity="0"/>
+        <circle id="steam3" cx="210" cy="190" r="12" opacity="0"/>
+      </g>
+      <!-- machine body -->
+      <g id="machineBody">
+        <rect x="90" y="250" width="540" height="360" rx="18" fill="#1e2733" stroke="#2d3b4b" stroke-width="2"/>
+        <rect x="130" y="180" width="90" height="70" rx="8" fill="#232f3d"/>
+        <rect x="250" y="200" width="60" height="50" rx="8" fill="#232f3d"/>
+        <rect x="120" y="290" width="200" height="130" rx="10" fill="#141b24" stroke="#2d3b4b"/>
+        <!-- gear -->
+        <g id="gear">
+          <circle cx="220" cy="355" r="46" fill="none" stroke="#3a4c60" stroke-width="14" stroke-dasharray="10 9"/>
+          <circle cx="220" cy="355" r="22" fill="#0d1218" stroke="#ff6a2b" stroke-width="3"/>
+        </g>
+        <!-- status lights -->
+        <circle id="light1" cx="420" cy="300" r="10" fill="#2c3947"/>
+        <circle id="light2" cx="455" cy="300" r="10" fill="#2c3947"/>
+        <circle id="light3" cx="490" cy="300" r="10" fill="#2c3947"/>
+        <text x="420" y="336" font-family="Arial" font-size="10" letter-spacing="2" fill="#5c7089">STATUS</text>
+        <!-- vents -->
+        <g fill="#141b24">
+          <rect x="400" y="380" width="180" height="10" rx="5"/><rect x="400" y="400" width="180" height="10" rx="5"/>
+          <rect x="400" y="420" width="180" height="10" rx="5"/><rect x="400" y="440" width="180" height="10" rx="5"/>
+        </g>
+        <rect x="90" y="560" width="540" height="14" fill="#0f151d"/>
+      </g>
+      <!-- output conveyor stub -->
+      <g>
+        <rect x="630" y="560" width="480" height="18" rx="9" fill="#232f3d"/>
+        <line id="beltDash1" x1="640" y1="569" x2="1100" y2="569" stroke="#3a4c60" stroke-width="4" stroke-dasharray="18 14"/>
+        <circle cx="660" cy="600" r="12" fill="#141b24" stroke="#2d3b4b"/>
+        <circle cx="880" cy="600" r="12" fill="#141b24" stroke="#2d3b4b"/>
+        <circle cx="1080" cy="600" r="12" fill="#141b24" stroke="#2d3b4b"/>
+      </g>
+      <!-- control console -->
+      <g id="console">
+        <rect x="700" y="330" width="230" height="160" rx="12" fill="#1e2733" stroke="#2d3b4b" stroke-width="2"/>
+        <rect x="716" y="346" width="198" height="96" rx="6" fill="#0b1d2b"/>
+        <g id="setLines" font-family="Courier New, monospace" font-size="13" fill="#9fe8ff">
+          <text x="728" y="368" opacity="0" class="setline">&gt; SPEED ......... 240/min</text>
+          <text x="728" y="388" opacity="0" class="setline">&gt; TEMP .......... 182°C</text>
+          <text x="728" y="408" opacity="0" class="setline">&gt; MOLD .......... PEN-01</text>
+        </g>
+        <text id="runText" x="815" y="400" text-anchor="middle" font-family="Arial" font-size="26" font-weight="bold" letter-spacing="6" fill="#3ad98a" opacity="0">RUN ▸</text>
+        <circle id="runBtn" cx="815" cy="466" r="14" fill="#2c3947" stroke="#3a4c60" stroke-width="2"/>
+        <rect x="770" y="490" width="90" height="8" rx="4" fill="#141b24"/>
+        <rect x="820" y="498" width="14" height="212" fill="#141b24"/>
+      </g>
+      <!-- engineer figure (side view, reaching console) -->
+      <g id="engFig">
+        <rect x="1000" y="560" width="15" height="130" rx="6" fill="#232f3d"/>
+        <rect x="1022" y="560" width="15" height="130" rx="6" fill="#28364a"/>
+        <rect x="992" y="684" width="30" height="12" rx="6" fill="#0f141b"/>
+        <rect x="1018" y="684" width="30" height="12" rx="6" fill="#0f141b"/>
+        <path d="M996 420 q28 -18 54 0 l6 142 q-34 12 -66 0 Z" fill="#8ea6bd"/>
+        <!-- reaching arm -->
+        <g id="engArm">
+          <path d="M1002 436 q-60 10 -158 26 l4 16 q98 -8 158 -22 Z" fill="#7e97af"/>
+          <circle cx="846" cy="470" r="9" fill="#e8b58f"/>
+        </g>
+        <circle cx="1024" cy="382" r="30" fill="#e8b58f"/>
+        <path d="M996 376 q6 -28 28 -28 q24 0 30 28 q-16 -13 -30 -11 q-14 -2 -28 11" fill="#232a33"/>
+      </g>
+      <text x="600" y="756" text-anchor="middle" font-family="Arial" font-size="11" letter-spacing="6" fill="#3c4b5c">UNIT 07 — PRECISION WRITING INSTRUMENTS</text>
+    </svg>
+    <div class="cap top" id="mCap1"><h3>Set the parameters. Trust the process.</h3></div>
+    <div class="cap top" id="mCap2"><div class="small">Machine online</div><h3>And the machine wakes up.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 3 — PEN PRODUCTION LINE
+============================================================ -->
+<section class="scene" id="scene-line" data-chapter="02 · The Engineer">
+  <div class="stage">
+    <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet" aria-label="Pen manufacturing line">
+      <rect width="1600" height="800" fill="url(#gSteelG)"/>
+      <rect x="0" y="700" width="1600" height="100" fill="#0a0e14"/>
+      <!-- conveyor -->
+      <rect x="40" y="560" width="1520" height="20" rx="10" fill="#232f3d"/>
+      <line id="beltDash2" x1="50" y1="570" x2="1550" y2="570" stroke="#3a4c60" stroke-width="5" stroke-dasharray="20 16"/>
+      <g fill="#141b24" stroke="#2d3b4b">
+        <circle cx="120" cy="606" r="13"/><circle cx="420" cy="606" r="13"/><circle cx="720" cy="606" r="13"/>
+        <circle cx="1020" cy="606" r="13"/><circle cx="1320" cy="606" r="13"/><circle cx="1520" cy="606" r="13"/>
+      </g>
+      <!-- stations -->
+      <g id="stations" font-family="Arial" font-size="13" letter-spacing="2">
+        <!-- each station: gantry + tool + label -->
+        <g class="station" id="st1">
+          <rect x="180" y="300" width="16" height="260" fill="#1e2733"/><rect x="304" y="300" width="16" height="260" fill="#1e2733"/>
+          <rect x="170" y="280" width="160" height="26" rx="6" fill="#1e2733" stroke="#2d3b4b"/>
+          <rect class="tool" x="234" y="306" width="32" height="60" rx="4" fill="#3a4c60"/>
+          <polygon class="toolTip" points="238,366 262,366 250,392" fill="#ff6a2b"/>
+          <text class="stLabel" x="250" y="268" text-anchor="middle" fill="#5c7089">MOLD BARREL</text>
+        </g>
+        <g class="station" id="st2">
+          <rect x="480" y="300" width="16" height="260" fill="#1e2733"/><rect x="604" y="300" width="16" height="260" fill="#1e2733"/>
+          <rect x="470" y="280" width="160" height="26" rx="6" fill="#1e2733" stroke="#2d3b4b"/>
+          <rect class="tool" x="534" y="306" width="32" height="60" rx="4" fill="#3a4c60"/>
+          <polygon class="toolTip" points="538,366 562,366 550,392" fill="#9fe8ff"/>
+          <text class="stLabel" x="550" y="268" text-anchor="middle" fill="#5c7089">FILL INK</text>
+        </g>
+        <g class="station" id="st3">
+          <rect x="780" y="300" width="16" height="260" fill="#1e2733"/><rect x="904" y="300" width="16" height="260" fill="#1e2733"/>
+          <rect x="770" y="280" width="160" height="26" rx="6" fill="#1e2733" stroke="#2d3b4b"/>
+          <rect class="tool" x="834" y="306" width="32" height="60" rx="4" fill="#3a4c60"/>
+          <polygon class="toolTip" points="838,366 862,366 850,392" fill="#c8d6e5"/>
+          <text class="stLabel" x="850" y="268" text-anchor="middle" fill="#5c7089">FIT TIP</text>
+        </g>
+        <g class="station" id="st4">
+          <rect x="1080" y="300" width="16" height="260" fill="#1e2733"/><rect x="1204" y="300" width="16" height="260" fill="#1e2733"/>
+          <rect x="1070" y="280" width="160" height="26" rx="6" fill="#1e2733" stroke="#2d3b4b"/>
+          <rect class="tool" x="1134" y="306" width="32" height="60" rx="4" fill="#3a4c60"/>
+          <polygon class="toolTip" points="1138,366 1162,366 1150,392" fill="#3ad98a"/>
+          <text class="stLabel" x="1150" y="268" text-anchor="middle" fill="#5c7089">CAP &amp; CLIP</text>
+        </g>
+        <g class="station" id="st5">
+          <rect x="1380" y="300" width="16" height="260" fill="#1e2733"/><rect x="1504" y="300" width="16" height="260" fill="#1e2733"/>
+          <rect x="1370" y="280" width="160" height="26" rx="6" fill="#1e2733" stroke="#2d3b4b"/>
+          <rect class="tool" x="1434" y="306" width="32" height="60" rx="4" fill="#3a4c60"/>
+          <text class="stLabel" x="1450" y="268" text-anchor="middle" fill="#5c7089">QUALITY CHECK</text>
+          <line id="laser" x1="1450" y1="370" x2="1450" y2="545" stroke="#ff3b3b" stroke-width="3" opacity="0"/>
+          <g id="qcCheck" opacity="0">
+            <circle cx="1450" cy="440" r="26" fill="none" stroke="#3ad98a" stroke-width="4"/>
+            <path d="M1437 440 l9 10 l18 -20" fill="none" stroke="#3ad98a" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </g>
+      </g>
+      <!-- THE PEN (assembles as it travels) -->
+      <g id="pen">
+        <rect id="penBarrel" x="205" y="536" width="90" height="17" rx="8.5" fill="#2e6df6"/>
+        <rect id="penInk" x="220" y="541" width="66" height="7" rx="3.5" fill="#9fe8ff" opacity="0"/>
+        <polygon id="penTip" points="295,538 295,551 318,544.5" fill="#c8d6e5" opacity="0"/>
+        <g id="penCap" opacity="0">
+          <rect x="196" y="534" width="34" height="21" rx="9" fill="#1c4fc4"/>
+          <rect x="200" y="528" width="7" height="18" rx="3" fill="#c8d6e5"/>
+        </g>
+      </g>
+    </svg>
+    <div class="cap top" id="lCap1"><h3>Precision. Process. Patience.</h3></div>
+    <div class="cap top" id="lCap2"><h3>Engineering taught him this: every detail earns its place.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 4 — ROBOTIC ARM + TRANSITION TO THE DESK
+============================================================ -->
+<section class="scene" id="scene-arm" data-chapter="02 · The Engineer">
+  <div class="stage">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Robotic arm placing a pen on a desk">
+      <defs>
+        <linearGradient id="gWarm" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#ece3d2"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#gSteelG)"/>
+      <!-- office layer (hidden first) -->
+      <g id="officeBits" opacity="0">
+        <rect width="1200" height="800" fill="url(#gWarmG)"/>
+        <rect x="820" y="120" width="290" height="220" rx="10" fill="#dfe9f0" stroke="#c9bda6" stroke-width="6"/>
+        <line x1="965" y1="126" x2="965" y2="334" stroke="#c9bda6" stroke-width="5"/>
+        <line x1="826" y1="230" x2="1104" y2="230" stroke="#c9bda6" stroke-width="5"/>
+        <g>
+          <rect x="120" y="430" width="10" height="80" fill="#7a5a3a"/>
+          <path d="M125 440 q-45 -60 -12 -95 q4 44 12 55 q8 -44 30 -58 q10 50 -18 98" fill="#4f9e63"/>
+          <rect x="98" y="505" width="54" height="40" rx="6" fill="#b98a54"/>
+        </g>
+        <rect x="0" y="700" width="1200" height="100" fill="#d9ceba"/>
+      </g>
+      <!-- factory layer -->
+      <g id="factoryBits">
+        <rect x="0" y="700" width="1200" height="100" fill="#0a0e14"/>
+        <rect x="40" y="560" width="420" height="18" rx="9" fill="#232f3d"/>
+        <line x1="50" y1="569" x2="450" y2="569" stroke="#3a4c60" stroke-width="4" stroke-dasharray="18 14"/>
+        <circle cx="120" cy="604" r="12" fill="#141b24" stroke="#2d3b4b"/>
+        <circle cx="380" cy="604" r="12" fill="#141b24" stroke="#2d3b4b"/>
+      </g>
+      <!-- landing surface -> desk -->
+      <g id="landing">
+        <rect id="plainSurface" x="800" y="580" width="330" height="16" rx="8" fill="#e8e4da"/>
+        <rect id="deskWood" x="770" y="574" width="390" height="24" rx="6" fill="#8a5a33" opacity="0"/>
+        <rect id="deskLeg1" x="800" y="598" width="18" height="110" fill="#6f4726" opacity="0"/>
+        <rect id="deskLeg2" x="1110" y="598" width="18" height="110" fill="#6f4726" opacity="0"/>
+      </g>
+      <!-- robotic arm -->
+      <g id="robot">
+        <rect x="530" y="620" width="150" height="70" rx="12" fill="#1e2733" stroke="#2d3b4b" stroke-width="2"/>
+        <circle cx="605" cy="620" r="26" fill="#141b24" stroke="#ff6a2b" stroke-width="3"/>
+        <g id="armSeg1">
+          <rect x="592" y="380" width="26" height="248" rx="13" fill="#3a4c60"/>
+          <circle cx="605" cy="392" r="20" fill="#141b24" stroke="#ff6a2b" stroke-width="3"/>
+          <g id="armSeg2">
+            <rect x="330" y="380" width="288" height="24" rx="12" fill="#4a5f78"/>
+            <g id="gripper">
+              <rect x="322" y="392" width="20" height="46" rx="6" fill="#c8d6e5"/>
+              <rect x="316" y="430" width="10" height="34" rx="4" fill="#8fa1b3"/>
+              <rect x="338" y="430" width="10" height="34" rx="4" fill="#8fa1b3"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <!-- the hero pen -->
+      <g id="armPen">
+        <rect x="290" y="540" width="86" height="16" rx="8" fill="#2e6df6"/>
+        <polygon points="376,542 376,554 396,548" fill="#c8d6e5"/>
+        <rect x="284" y="538" width="30" height="20" rx="8" fill="#1c4fc4"/>
+      </g>
+    </svg>
+    <div class="cap top" id="aCap1"><h3>One pen, out of thousands.</h3></div>
+    <div class="cap top" id="aCap2"><h3 class="swap">But a product's story doesn't end at the factory gate…</h3></div>
+    <div class="cap bottom" id="aCap3"><div class="small">Somewhere else entirely</div><h3 style="color:#1b2430">…it ends in someone's hands.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 5 — THE DESK : pen to pocket, name reveal (The Creator)
+============================================================ -->
+<section class="scene" id="scene-desk" data-chapter="03 · The Creator">
+  <div class="stage" style="background:#f0e9db;">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Nishanth at an executive desk">
+      <rect width="1200" height="800" fill="url(#gWarmG)"/>
+      <!-- whiteboard hint behind -->
+      <g opacity=".55">
+        <rect x="90" y="110" width="380" height="250" rx="10" fill="#fdfdfb" stroke="#cfc4ac" stroke-width="6"/>
+        <path d="M130 320 L200 260 L260 290 L330 200 L420 230" fill="none" stroke="#b9c4d2" stroke-width="5" stroke-linecap="round"/>
+        <text x="130" y="160" font-family="Arial" font-size="18" fill="#c3cbd6" letter-spacing="2">IDEAS →</text>
+      </g>
+      <!-- window -->
+      <rect x="840" y="100" width="280" height="220" rx="10" fill="#e3edf3" stroke="#cfc4ac" stroke-width="6"/>
+      <line x1="980" y1="106" x2="980" y2="314" stroke="#cfc4ac" stroke-width="5"/>
+      <!-- chair -->
+      <path d="M470 240 q130 -50 260 0 l-16 260 l-228 0 Z" fill="#20293a"/>
+      <rect x="450" y="240" width="26" height="200" rx="12" fill="#2a3549"/>
+      <rect x="724" y="240" width="26" height="200" rx="12" fill="#2a3549"/>
+      <!-- person -->
+      <g id="ceoFig">
+        <circle cx="600" cy="300" r="44" fill="#e8b58f"/>
+        <path d="M556 292 q8 -40 44 -40 q36 0 44 40 q-22 -18 -44 -16 q-22 -2 -44 16" fill="#232a33"/>
+        <path d="M540 350 q60 -34 120 0 l14 168 l-148 0 Z" fill="#13203a"/>
+        <path d="M600 348 l-22 30 l22 64 l22 -64 Z" fill="#f2ecdf"/>
+        <path d="M600 348 l-8 12 l8 14 l8 -14 Z" fill="#b3402f"/>
+        <!-- chest pocket zone -->
+        <rect id="chestPocket" x="640" y="392" width="34" height="40" rx="4" fill="#13203a"/>
+      </g>
+      <!-- desk -->
+      <rect x="240" y="520" width="720" height="30" rx="8" fill="#8a5a33"/>
+      <rect x="240" y="550" width="720" height="120" fill="#79492a"/>
+      <rect x="268" y="560" width="180" height="46" rx="6" fill="#6a3f23"/>
+      <rect x="756" y="560" width="180" height="46" rx="6" fill="#6a3f23"/>
+      <!-- closed laptop on desk -->
+      <g id="lapClosed">
+        <rect x="330" y="500" width="200" height="14" rx="5" fill="#38424f"/>
+        <rect x="338" y="494" width="184" height="8" rx="4" fill="#4a5666"/>
+      </g>
+      <!-- desk items -->
+      <circle cx="900" cy="505" r="16" fill="#b98a54"/>
+      <rect x="884" y="505" width="32" height="16" fill="#b98a54"/>
+      <!-- the pen on the desk -->
+      <g id="ceoPen">
+        <rect x="660" y="506" width="76" height="13" rx="6.5" fill="#2e6df6"/>
+        <polygon points="736,508 736,517 752,512.5" fill="#c8d6e5"/>
+        <rect x="654" y="504" width="26" height="17" rx="7" fill="#1c4fc4"/>
+      </g>
+      <!-- pocket flap drawn AFTER pen so pen tucks behind -->
+      <rect id="pocketFlap" x="640" y="392" width="34" height="40" rx="4" fill="#13203a" opacity="0"/>
+    </svg>
+    <div class="cap top dark" id="dCap1"><h3>Same pen. New table. New questions.</h3></div>
+    <div id="nameReveal">
+      <div class="pre">Chapter 03 · The Creator</div>
+      <h1>Nishanth Kumar&nbsp;R</h1>
+      <div class="sub">Engineer by training · Marketer by choice · Creator by nature</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 6 — LAPTOP : zoom into the screen, design works scroll
+============================================================ -->
+<section class="scene" id="scene-laptop" data-chapter="04 · Creative Works">
+  <div class="stage" style="background:#efe8da;">
+    <div class="cam" id="camLap">
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Laptop opening on the desk">
+        <rect width="1200" height="800" fill="url(#gWarmG)"/>
+        <rect x="120" y="640" width="960" height="26" rx="8" fill="#8a5a33"/>
+        <rect x="120" y="666" width="960" height="134" fill="#79492a"/>
+        <!-- laptop base -->
+        <rect x="380" y="612" width="440" height="30" rx="8" fill="#38424f"/>
+        <rect x="540" y="618" width="120" height="8" rx="4" fill="#2a323d"/>
+        <!-- laptop lid (opens via scaleY, origin bottom) -->
+        <g id="lapLid">
+          <rect x="392" y="330" width="416" height="284" rx="10" fill="#2a323d"/>
+          <rect id="lapScreen" x="404" y="342" width="392" height="252" rx="6" fill="#0c1017"/>
+          <text id="lapHello" x="600" y="475" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#9fe8ff" opacity="0">my works —</text>
+        </g>
+      </svg>
+    </div>
+    <!-- the "display" takes over the viewport -->
+    <div id="screenUI" aria-label="Design works on the laptop screen">
+      <div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>NISHANTH.WORKS — PORTFOLIO.FIG</span></div>
+      <div id="uiStack">
+        <div class="ui-h">04 · Creative Works — [replace these tiles with your real designs]</div>
+        <div class="work-grid">
+          <div class="work w1"><em>POSTER</em><span>[ Poster / Campaign Design ]</span></div>
+          <div class="work w2"><em>BRAND</em><span>[ Brand Identity Project ]</span></div>
+          <div class="work w3"><em>UI</em><span>[ Website / App UI ]</span></div>
+          <div class="work w4"><em>PRODUCT</em><span>[ Product Render / CAD ]</span></div>
+          <div class="work w5"><em>SOCIAL</em><span>[ Social Media Creatives ]</span></div>
+          <div class="work w6"><em>MOTION</em><span>[ Video / Motion Work ]</span></div>
+        </div>
+        <div class="ui-h" style="margin-top:9vh;">05 · Featured Projects</div>
+        <div class="feat">
+          <h4>[ Featured Project One ]</h4>
+          <p>[ One paragraph: what you built, why it mattered, what happened. E.g. a prototype, a brand you designed, a campaign you ran. ]</p>
+          <span class="tag">[ Role ]</span><span class="tag">[ Tools ]</span><span class="tag">[ Year ]</span>
+        </div>
+        <div class="feat">
+          <h4>[ Featured Project Two ]</h4>
+          <p>[ Keep it outcome-first: "Designed X → result Y." Numbers beat adjectives. ]</p>
+          <span class="tag">[ Role ]</span><span class="tag">[ Tools ]</span><span class="tag">[ Year ]</span>
+        </div>
+        <div class="feat">
+          <h4>[ Featured Project Three ]</h4>
+          <p>[ Your best engineering-meets-marketing story goes here. ]</p>
+          <span class="tag">[ Role ]</span><span class="tag">[ Tools ]</span><span class="tag">[ Year ]</span>
+        </div>
+      </div>
+    </div>
+    <div class="cap bottom dark" id="lapCap1"><h3>He opens the laptop. This is where ideas become pixels.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     06 — THE TURNING POINT (text chapter)
+============================================================ -->
+<section class="chapter" data-chapter="06 · The Turning Point">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 06 · The Turning Point</div>
+    <h2 class="reveal">The day the engineer asked a bigger question.</h2>
+    <p class="lead reveal">Engineering taught me to build things that work. Robotics, automation, prototyping — I loved every bit of it. But somewhere between the machines, I noticed something no textbook had warned me about.</p>
+    <blockquote class="big reveal">A technically excellent product alone does not create value. It becomes valuable only when it solves <strong>the right problem</strong> for <strong>the right people</strong>.</blockquote>
+    <p class="lead reveal">That single realisation changed my direction. I didn't stop loving products — I started loving the people who use them. So I went where that question led: an MBA in Marketing at VIT Business School.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 7 — THE WHITEBOARD (The Marketer)
+============================================================ -->
+<section class="scene" id="scene-board" data-chapter="07 · The Marketer">
+  <div class="stage" style="background:#efe8da;">
+    <div class="cam" id="camBoardZoom">
+      <div class="cam-pan" id="camBoardPan">
+        <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet" aria-label="Whiteboard with marketing strategy">
+          <rect width="1600" height="800" fill="url(#gWarmG)"/>
+          <rect x="0" y="700" width="1600" height="100" fill="#d9ceba"/>
+          <!-- desk + laptop (left) -->
+          <rect x="140" y="560" width="520" height="24" rx="8" fill="#8a5a33"/>
+          <rect x="160" y="584" width="20" height="116" fill="#6f4726"/>
+          <rect x="620" y="584" width="20" height="116" fill="#6f4726"/>
+          <rect x="270" y="536" width="240" height="20" rx="6" fill="#38424f"/>
+          <g>
+            <rect x="286" y="410" width="208" height="130" rx="8" fill="#2a323d"/>
+            <rect x="294" y="418" width="192" height="114" rx="5" fill="#10151d"/>
+            <rect x="306" y="432" width="80" height="52" rx="4" fill="#2e6df6" opacity=".8"/>
+            <rect x="396" y="432" width="80" height="20" rx="4" fill="#3a4c60"/>
+            <rect x="396" y="458" width="80" height="26" rx="4" fill="#3a4c60"/>
+          </g>
+          <!-- WHITEBOARD (right) -->
+          <g id="whiteboard">
+            <rect x="900" y="130" width="600" height="430" rx="14" fill="#fdfdfb" stroke="#c9bda6" stroke-width="8"/>
+            <rect x="1080" y="560" width="240" height="14" rx="6" fill="#c9bda6"/>
+            <rect x="1180" y="574" width="40" height="120" fill="#b5a88e"/>
+            <g id="boardContent" font-family="Arial">
+              <text class="term" x="940" y="190" font-size="26" font-weight="bold" fill="#1b2430" letter-spacing="1">GO-TO-MARKET</text>
+              <text class="term" x="940" y="238" font-size="19" fill="#c2255c">STP → Segment · Target · Position</text>
+              <text class="term" x="940" y="278" font-size="19" fill="#2e6df6">4Ps → Product · Price · Place · Promotion</text>
+              <text class="term" x="1250" y="330" font-size="18" fill="#0ca678">CAC ↓ &nbsp; LTV ↑</text>
+              <text class="term" x="940" y="330" font-size="18" fill="#e8590c">AIDA</text>
+              <text class="term" x="1030" y="330" font-size="18" fill="#7048e8">BRAND &gt; PRODUCT</text>
+              <!-- funnel -->
+              <g class="term">
+                <polygon points="950,370 1110,370 1090,404 970,404" fill="#ffd8bf"/>
+                <polygon points="970,410 1090,410 1074,444 986,444" fill="#ffb46b"/>
+                <polygon points="986,450 1074,450 1058,484 1002,484" fill="#ff6a2b"/>
+                <text x="1030" y="512" text-anchor="middle" font-size="13" fill="#5a6a80" letter-spacing="2">FUNNEL</text>
+              </g>
+              <!-- axes + growth line -->
+              <line x1="1180" y1="520" x2="1470" y2="520" stroke="#8fa1b3" stroke-width="3"/>
+              <line x1="1180" y1="520" x2="1180" y2="368" stroke="#8fa1b3" stroke-width="3"/>
+              <g id="bars">
+                <rect x="1205" y="480" width="34" height="40" fill="#c5d4e8"/>
+                <rect x="1255" y="462" width="34" height="58" fill="#9fb8d8"/>
+                <rect x="1305" y="438" width="34" height="82" fill="#6d94c4"/>
+                <rect x="1355" y="410" width="34" height="110" fill="#3f6ea8"/>
+              </g>
+              <path id="graphLine" d="M1190 500 L1250 470 L1310 445 L1370 400 L1440 372" fill="none" stroke="#c2255c" stroke-width="5" stroke-linecap="round"/>
+              <path id="graphArrow" d="M1440 372 l-20 -2 m20 2 l-6 19" fill="none" stroke="#c2255c" stroke-width="5" stroke-linecap="round" opacity="0"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="cap top dark" id="bCap1"><h3>Behind every desk he sits at — a bigger picture.</h3></div>
+    <div class="cap bottom dark" id="bCap2"><div class="small">Chapter 07 · The Marketer</div><h3>Engineering builds the product. Marketing builds its meaning.</h3></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     08 — EXPERIENCE TIMELINE
+============================================================ -->
+<section class="chapter" data-chapter="08 · Experience Timeline">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 08 · Experience Timeline</div>
+    <h2 class="reveal">The route so far.</h2>
+    <div class="tl">
+      <div class="tl-item reveal">
+        <div class="yr">[ 2019 — 2023 ]</div>
+        <h4>B.E. Mechatronics Engineering — [ College Name ]</h4>
+        <p>Robotics, automation, electrical systems, product development and prototyping. Learned to think in systems and build with my hands.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="yr">[ Year ]</div>
+        <h4>[ Internship / Project Role — Company ]</h4>
+        <p>[ 1–2 lines: what you did and what it produced. Add more entries as needed. ]</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="yr">The pivot</div>
+        <h4>From products to people</h4>
+        <p>Realised great engineering means nothing if it solves the wrong problem. Chose to learn the other half of the story.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="yr">[ 2024 — 2026 ]</div>
+        <h4>MBA, Marketing — VIT Business School</h4>
+        <p>Consumer behaviour, brand strategy, digital marketing — learning to empathise with customers the way engineering taught me to empathise with products.</p>
+      </div>
+    </div>
+    <span class="edit-note reveal">⚠ Replace [ bracketed ] placeholders with your real dates &amp; roles</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     09 — SKILLS & TOOLBOX
+============================================================ -->
+<section class="chapter dark" data-chapter="09 · Skills & Toolbox">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 09 · Skills &amp; Toolbox</div>
+    <h2 class="reveal">Two worlds. One toolbox.</h2>
+    <div class="cols">
+      <div class="col-card reveal">
+        <h4>⚙ Engineering</h4>
+        <ul>
+          <li>Robotics &amp; Automation</li>
+          <li>Product Development</li>
+          <li>Prototyping &amp; Fabrication</li>
+          <li>Electrical Systems</li>
+          <li>[ CAD tools you use ]</li>
+        </ul>
+      </div>
+      <div class="col-card reveal">
+        <h4>📈 Marketing</h4>
+        <ul>
+          <li>Brand Strategy</li>
+          <li>Digital Marketing</li>
+          <li>Consumer Research</li>
+          <li>Campaign Planning</li>
+          <li>[ Analytics tools you use ]</li>
+        </ul>
+      </div>
+      <div class="col-card reveal">
+        <h4>🎨 Creator Toolbox</h4>
+        <ul>
+          <li>[ Figma / Canva ]</li>
+          <li>[ Photoshop / Illustrator ]</li>
+          <li>[ Video editing tool ]</li>
+          <li>[ Web / no-code tools ]</li>
+          <li>[ AI tools you build with ]</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     10 — AWARDS & ACHIEVEMENTS
+============================================================ -->
+<section class="chapter dark" data-chapter="10 · Awards & Achievements">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 10 · Awards &amp; Achievements</div>
+    <h2 class="reveal">Proof it wasn't just talk.</h2>
+    <div class="cards">
+      <div class="mini reveal"><div class="n">01</div><h4>[ Award / Achievement ]</h4><p>[ Event · Year — one line on what you did to earn it. ]</p></div>
+      <div class="mini reveal"><div class="n">02</div><h4>[ Award / Achievement ]</h4><p>[ Hackathon win? Paper? Competition? Add it here. ]</p></div>
+      <div class="mini reveal"><div class="n">03</div><h4>[ Award / Achievement ]</h4><p>[ Delete cards you don't need, duplicate for more. ]</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     11 — EXPERIMENTS
+============================================================ -->
+<section class="chapter" data-chapter="11 · Experiments">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 11 · Experiments</div>
+    <h2 class="reveal">Things I built just to see if I could.</h2>
+    <p class="lead reveal">I believe exploration is the greatest form of education. Some of these worked, some failed beautifully — every one of them taught me something a classroom couldn't.</p>
+    <div class="cards">
+      <div class="mini reveal" style="background:#fbf8f1;border-color:#e2d9c6;"><div class="n">⚗</div><h4 style="color:#1b2430">[ Prototype / Build ]</h4><p style="color:#5a6a80">[ e.g. a robot, an IoT rig, a product prototype ]</p></div>
+      <div class="mini reveal" style="background:#fbf8f1;border-color:#e2d9c6;"><div class="n">🌐</div><h4 style="color:#1b2430">[ Website / Digital Experiment ]</h4><p style="color:#5a6a80">[ e.g. a site you launched, a store, a landing page test ]</p></div>
+      <div class="mini reveal" style="background:#fbf8f1;border-color:#e2d9c6;"><div class="n">💡</div><h4 style="color:#1b2430">[ Business / Campaign Experiment ]</h4><p style="color:#5a6a80">[ e.g. an idea you validated, a campaign you ran ]</p></div>
+      <div class="mini reveal" style="background:#fbf8f1;border-color:#e2d9c6;"><div class="n">📖</div><h4 style="color:#1b2430">This portfolio</h4><p style="color:#5a6a80">An experiment in telling a résumé as a motion story.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     12 — MY PHILOSOPHY
+============================================================ -->
+<section class="chapter" data-chapter="12 · My Philosophy">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 12 · My Philosophy</div>
+    <h2 class="reveal">The rules I build by.</h2>
+    <div class="values">
+      <div class="val reveal">Curiosity over comfort.</div>
+      <div class="val reveal">Action over hesitation.</div>
+      <div class="val reveal">Learning by doing.</div>
+      <div class="val reveal">Build before judging.</div>
+      <div class="val reveal">Failure is feedback.</div>
+      <div class="val reveal">Understand products.</div>
+      <div class="val reveal">Understand people.</div>
+      <div class="val reveal">Create value for both.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     13 — WHAT'S NEXT
+============================================================ -->
+<section class="chapter dark" data-chapter="13 · What's Next">
+  <div class="wrap">
+    <div class="kicker reveal">Chapter 13 · What's Next</div>
+    <h2 class="reveal">The bridge is the destination.</h2>
+    <p class="lead reveal">I'm not choosing between engineering and marketing — the whole point is the bridge between them. I want to help build products that are technically strong, honestly marketed, and genuinely useful; brands that engineers respect and customers love.</p>
+    <blockquote class="big reveal" style="color:#f5f1e8;">If you're building something that needs an engineer's brain <strong>and</strong> a marketer's heart — we should talk.</blockquote>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCENE 8 — CONTACT : the card handover
+============================================================ -->
+<section class="scene" id="scene-card" data-chapter="14 · Contact">
+  <div class="stage" style="background:#0a1226;">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="A hand offering a business card">
+      <rect width="1200" height="800" fill="#0a1226"/>
+      <ellipse cx="600" cy="420" rx="420" ry="300" fill="#13203a" opacity=".55"/>
+      <!-- arm offering card -->
+      <g id="offerArm">
+        <path d="M180 830 Q330 640 520 520 L560 570 Q400 690 260 850 Z" fill="#13203a"/>
+        <path d="M180 830 Q330 640 520 520 L536 540 Q390 660 240 840 Z" fill="#1b2c4d"/>
+        <circle cx="546" cy="546" r="30" fill="#e8b58f"/>
+        <g id="miniCard">
+          <rect x="540" y="470" width="170" height="98" rx="8" fill="#16233f" stroke="#3a4f7c" stroke-width="2" transform="rotate(-8 625 519)"/>
+          <text x="565" y="515" font-family="Georgia, serif" font-size="17" fill="#f2ecdf" transform="rotate(-8 625 519)">Nishanth Kumar R</text>
+          <text x="565" y="537" font-family="Arial" font-size="9" letter-spacing="2" fill="#ffb46b" transform="rotate(-8 625 519)">ENGINEER · CREATOR · MARKETER</text>
+        </g>
+      </g>
+    </svg>
+    <div class="cap top" id="cCap1"><div class="small">Chapter 14 · Contact</div><h3 lang="ta">“இந்தா… கையில நீட்டிக் குடுக்குறேன்.”</h3><p style="margin-top:10px;color:#8fa1b3;font-size:13px;letter-spacing:.06em;">“Indha… kaiyila neetti kudukkuren.” — here, handing it right over.</p></div>
+    <!-- full-screen business card -->
+    <div id="bizCard">
+      <div class="card-face">
+        <div>
+          <div class="role">Engineer · Creator · Marketer</div>
+          <h3>Nishanth Kumar R</h3>
+          <div class="tag">MBA Marketing @ VIT Business School · B.E. Mechatronics</div>
+        </div>
+        <div class="card-rows">
+          <div><span>Email</span> dhanarajpy115@gmail.com</div>
+          <div><span>Phone</span> [ +91 XXXXX XXXXX ]</div>
+          <div><span>LinkedIn</span> [ linkedin.com/in/your-handle ]</div>
+          <div><span>Based in</span> [ Vellore / Chennai, India ]</div>
+        </div>
+        <div class="chip-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 <b>Nishanth Kumar R</b> — an engineer who understands products, a marketer who understands people.<br>
+  Built as a story, not a slideshow.
+</footer>
+
+<script src="assets/gsap.min.js"></script>
+<script src="assets/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- global HUD ---------- */
+gsap.to("#progress",{scaleX:1,ease:"none",
+  scrollTrigger:{trigger:document.body,start:"top top",end:"bottom bottom",scrub:.3}});
+
+document.querySelectorAll("[data-chapter]").forEach(el=>{
+  ScrollTrigger.create({
+    trigger:el,start:"top 55%",end:"bottom 55%",
+    onEnter:()=>hud(el.dataset.chapter),
+    onEnterBack:()=>hud(el.dataset.chapter)
+  });
+});
+function hud(t){document.getElementById("hudText").textContent=t;}
+
+ScrollTrigger.create({trigger:"#scene-hero",start:"top top",end:"+=300",
+  onUpdate:s=>{document.getElementById("scrollHint").style.visibility=s.progress>0.02?"hidden":"visible";}});
+
+/* pin each scene's own stage */
+const scn = sel => ({trigger:sel,start:"top top",end:"bottom bottom",scrub:1,
+  pin:document.querySelector(sel+" .stage"),pinSpacing:false});
+
+const capIn = (tl,sel,at)=>tl.fromTo(sel,{opacity:0,y:26},{opacity:1,y:0,duration:.6},at);
+const capOut= (tl,sel,at)=>tl.to(sel,{opacity:0,y:-22,duration:.5},at);
+
+/* ---------- SCENE 1 : hero zoom into name tag ---------- */
+{
+  const cam=document.getElementById("camHero");
+  // tag centre in the 1200x800 viewBox ≈ (597,441)
+  gsap.set(cam,{transformOrigin:"49.75% 55.1%"});
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-hero")});
+  capIn(tl,"#hCap1",0); capOut(tl,"#hCap1",1.1);
+  capIn(tl,"#hCap2",1.3); capOut(tl,"#hCap2",2.4);
+  tl.to(cam,{scale:9.5,duration:3,ease:"power2.inOut"},1.8);
+  tl.to("#nameTag rect:first-child",{attr:{stroke:"#ff6a2b"},duration:.3},4.2);
+  capIn(tl,"#hCap3",4.4);
+  tl.to({},{duration:.6}); // hold
+}
+
+/* ---------- SCENE 2 : machine starts ---------- */
+{
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-machine")});
+  capIn(tl,"#mCap1",0);
+  tl.to(".setline",{opacity:1,duration:.35,stagger:.35},.2);
+  tl.to("#engArm",{rotate:4,transformOrigin:"100% 30%",duration:.4},1.3);
+  tl.to("#runBtn",{fill:"#ff6a2b",duration:.15},1.6)
+    .to("#runBtn",{scale:.85,transformOrigin:"center",duration:.12,yoyo:true,repeat:1},1.6);
+  tl.to(".setline",{opacity:0,duration:.25},1.9);
+  tl.to("#runText",{opacity:1,duration:.3},2.0);
+  capOut(tl,"#mCap1",2.0);
+  tl.to("#light1",{fill:"#3ad98a",duration:.2},2.2)
+    .to("#light2",{fill:"#3ad98a",duration:.2},2.45)
+    .to("#light3",{fill:"#3ad98a",duration:.2},2.7);
+  tl.to("#gear",{rotate:360,transformOrigin:"220px 355px",duration:2.6,ease:"none"},2.2);
+  tl.to("#beltDash1",{strokeDashoffset:-260,duration:2.6,ease:"none"},2.2);
+  tl.to("#machineBody",{x:1.6,duration:.08,repeat:14,yoyo:true,ease:"none"},2.2);
+  tl.fromTo("#steam1",{opacity:0,scale:.4},{opacity:.35,scale:1.4,transformOrigin:"center",duration:1.2},2.5)
+    .to("#steam1",{opacity:0,y:-40,duration:.8},3.7);
+  tl.fromTo("#steam2",{opacity:0,scale:.4},{opacity:.28,scale:1.5,transformOrigin:"center",duration:1.2},2.9)
+    .to("#steam2",{opacity:0,y:-50,duration:.8},4.1);
+  capIn(tl,"#mCap2",3.0);
+  tl.to({},{duration:.6});
+}
+
+/* ---------- SCENE 3 : pen assembly line ---------- */
+{
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-line")});
+  tl.to("#beltDash2",{strokeDashoffset:-1400,duration:10,ease:"none"},0);
+  capIn(tl,"#lCap1",0); capOut(tl,"#lCap1",1.6);
+
+  const stationHit=(tl,st,at)=>{
+    tl.to(st+" .tool",{y:150,duration:.3,ease:"power2.in"},at)
+      .to(st+" .toolTip",{y:150,duration:.3,ease:"power2.in"},at)
+      .to(st+" .stLabel",{fill:"#ff6a2b",duration:.2},at)
+      .to(st+" .tool",{y:0,duration:.3,ease:"power2.out"},at+.45)
+      .to(st+" .toolTip",{y:0,duration:.3,ease:"power2.out"},at+.45)
+      .to(st+" .stLabel",{fill:"#5c7089",duration:.3},at+.9);
+  };
+  // pen starts at station 1 (x offset 0) — travels ~300 units per station
+  stationHit(tl,"#st1",.4);
+  tl.to("#pen",{x:300,duration:1.2,ease:"power1.inOut"},1.1);
+  stationHit(tl,"#st2",2.3);
+  tl.to("#penInk",{opacity:1,duration:.25},2.75);
+  tl.to("#pen",{x:600,duration:1.2,ease:"power1.inOut"},3.3);
+  stationHit(tl,"#st3",4.5);
+  tl.to("#penTip",{opacity:1,duration:.25},4.95);
+  tl.to("#pen",{x:900,duration:1.2,ease:"power1.inOut"},5.5);
+  stationHit(tl,"#st4",6.7);
+  tl.to("#penCap",{opacity:1,duration:.25},7.15);
+  capIn(tl,"#lCap2",7.2);
+  tl.to("#pen",{x:1200,duration:1.2,ease:"power1.inOut"},7.7);
+  tl.to("#laser",{opacity:1,duration:.15},8.95)
+    .to("#laser",{attr:{x1:1360,x2:1360},duration:.35,yoyo:true,repeat:1},9.1)
+    .to("#laser",{opacity:0,duration:.15},9.8)
+    .to("#qcCheck",{opacity:1,scale:1.08,transformOrigin:"1450px 440px",duration:.4},9.85);
+  tl.to({},{duration:.6});
+}
+
+/* ---------- SCENE 4 : robotic arm + factory→office transition ---------- */
+{
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-arm")});
+  capIn(tl,"#aCap1",0); capOut(tl,"#aCap1",1.4);
+  // arm reaches down-left to pen
+  tl.to("#armSeg1",{rotate:-14,transformOrigin:"605px 620px",duration:1,ease:"power1.inOut"},.4);
+  tl.to("#armSeg2",{rotate:26,transformOrigin:"605px 392px",duration:1,ease:"power1.inOut"},.4);
+  // grip closes
+  tl.to("#gripper rect:nth-child(2)",{x:6,duration:.25},1.5)
+    .to("#gripper rect:nth-child(3)",{x:-6,duration:.25},1.5);
+  // lift: arm swings right, pen follows an arc
+  tl.to("#armSeg1",{rotate:16,duration:1.6,ease:"power1.inOut"},2.0);
+  tl.to("#armSeg2",{rotate:-30,duration:1.6,ease:"power1.inOut"},2.0);
+  tl.to("#armPen",{x:590,duration:1.6,ease:"power1.inOut"},2.0);
+  tl.to("#armPen",{y:-120,duration:.8,ease:"power2.out"},2.0)
+    .to("#armPen",{y:36,duration:.8,ease:"power2.in"},2.8);
+  capIn(tl,"#aCap2",2.2); capOut(tl,"#aCap2",3.6);
+  // release
+  tl.to("#gripper rect:nth-child(2)",{x:0,duration:.25},3.7)
+    .to("#gripper rect:nth-child(3)",{x:0,duration:.25},3.7);
+  tl.to("#armSeg1",{rotate:0,duration:1,ease:"power1.inOut"},4.0);
+  tl.to("#armSeg2",{rotate:0,duration:1,ease:"power1.inOut"},4.0);
+  // world crossfade: factory → office
+  tl.to("#officeBits",{opacity:1,duration:1.6},4.2);
+  tl.to("#factoryBits",{opacity:0,duration:1.2},4.2);
+  tl.to("#robot",{opacity:0,duration:1.0},4.6);
+  tl.to("#plainSurface",{opacity:0,duration:.8},4.8);
+  tl.to("#deskWood",{opacity:1,duration:.8},4.8)
+    .to("#deskLeg1",{opacity:1,duration:.8},4.8)
+    .to("#deskLeg2",{opacity:1,duration:.8},4.8);
+  capIn(tl,"#aCap3",5.4);
+  tl.to({},{duration:.6});
+}
+
+/* ---------- SCENE 5 : pen to pocket + name reveal ---------- */
+{
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-desk")});
+  tl.from("#scene-desk svg",{opacity:0,duration:.5},0);
+  capIn(tl,"#dCap1",.3); capOut(tl,"#dCap1",1.6);
+  // pen lifts off desk to chest pocket (approx from (700,512) to (657,412))
+  tl.to("#ceoPen",{x:-46,y:-108,rotate:-64,transformOrigin:"center",duration:1.4,ease:"power2.inOut"},1.8);
+  tl.to("#pocketFlap",{opacity:1,duration:.3},3.0);
+  tl.to("#ceoPen",{y:-96,duration:.3,ease:"power1.in"},3.1);
+  // name reveal
+  tl.fromTo("#nameReveal",{opacity:0,scale:.96},{opacity:1,scale:1,duration:1,ease:"power2.out"},3.6);
+  tl.to({},{duration:1});
+  tl.to("#nameReveal",{opacity:0,duration:.5},5.6);
+}
+
+/* ---------- SCENE 6 : laptop opens, zoom into the screen ---------- */
+{
+  const cam=document.getElementById("camLap");
+  gsap.set(cam,{transformOrigin:"50% 58.5%"});   // screen centre
+  gsap.set("#lapLid",{scaleY:.06,transformOrigin:"50% 100%",svgOrigin:"600 614"});
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-laptop")});
+  capIn(tl,"#lapCap1",0);
+  tl.to("#lapLid",{scaleY:1,duration:1.2,ease:"power2.out"},.4);
+  tl.to("#lapHello",{opacity:1,duration:.4},1.5);
+  capOut(tl,"#lapCap1",1.6);
+  tl.to(cam,{scale:6.5,duration:1.6,ease:"power2.inOut"},2.0);
+  tl.to("#screenUI",{opacity:1,duration:.5,onStart:()=>{},onComplete:()=>{}},3.2);
+  // simulated scrolling inside the screen
+  tl.to("#uiStack",{y:()=>-(document.getElementById("uiStack").scrollHeight-window.innerHeight+60),duration:5,ease:"none"},3.8);
+  tl.to("#screenUI",{opacity:0,duration:.5},9.0);
+  tl.to(cam,{scale:1,duration:1.2,ease:"power2.inOut"},9.3);
+  tl.to({},{duration:.4});
+}
+// keep the laptop scene chip switching 04 -> 05 as featured section scrolls by
+ScrollTrigger.create({trigger:"#scene-laptop",start:"58% bottom",end:"85% bottom",
+  onEnter:()=>hud("05 · Featured Projects"),onEnterBack:()=>hud("04 · Creative Works")});
+
+/* ---------- SCENE 7 : zoom out from laptop, pan to whiteboard ---------- */
+{
+  const zoom=document.getElementById("camBoardZoom");
+  const pan=document.getElementById("camBoardPan");
+  // laptop centre ≈ (390,470)/1600x800 → 24.4% 58.8%
+  gsap.set(zoom,{transformOrigin:"24.4% 58.8%",scale:2.4});
+  gsap.set(pan,{xPercent:25.6});
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-board")});
+  // zoom out to full office
+  tl.to(zoom,{scale:1,duration:1.6,ease:"power2.inOut"},.2);
+  tl.to(pan,{xPercent:0,duration:1.6,ease:"power2.inOut"},.2);
+  capIn(tl,"#bCap1",1.9); capOut(tl,"#bCap1",3.0);
+  // re-origin at whiteboard (invisible at scale 1), then zoom in
+  tl.set(zoom,{transformOrigin:"75% 43%"},3.0);
+  tl.to(zoom,{scale:1.85,duration:1.6,ease:"power2.inOut"},3.1);
+  tl.to(pan,{xPercent:-24,duration:1.6,ease:"power2.inOut"},3.1);
+  // board content animates in
+  tl.from(".term",{opacity:0,y:14,duration:.4,stagger:.25},3.8);
+  tl.from("#bars rect",{scaleY:0,transformOrigin:"50% 100%",duration:.5,stagger:.2},5.2);
+  const gl=document.getElementById("graphLine"), len=gl.getTotalLength();
+  gsap.set(gl,{strokeDasharray:len,strokeDashoffset:len});
+  tl.to(gl,{strokeDashoffset:0,duration:1.2,ease:"none"},5.8);
+  tl.to("#graphArrow",{opacity:1,duration:.3},7.0);
+  capIn(tl,"#bCap2",7.2);
+  tl.to({},{duration:.6});
+}
+
+/* ---------- SCENE 8 : the card handover ---------- */
+{
+  const tl=gsap.timeline({scrollTrigger:scn("#scene-card")});
+  tl.from("#offerArm",{y:260,x:-120,duration:1.6,ease:"power2.out"},0);
+  capIn(tl,"#cCap1",1.2);
+  tl.to({},{duration:.8});
+  capOut(tl,"#cCap1",3.0);
+  tl.to("#offerArm",{opacity:0,duration:.5},3.2);
+  tl.fromTo("#bizCard",{opacity:0,scale:.25,rotate:-8},{opacity:1,scale:1,rotate:0,duration:1.6,ease:"power2.out"},3.3);
+  tl.to({},{duration:1.2});
+}
+
+/* ---------- regular chapter reveals ---------- */
+document.querySelectorAll(".chapter").forEach(ch=>{
+  gsap.to(ch.querySelectorAll(".reveal"),{
+    opacity:1,y:0,duration:.9,ease:"power2.out",stagger:.12,
+    scrollTrigger:{trigger:ch,start:"top 62%"}
+  });
+});
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style><p style="padding:2rem;text-align:center">This portfolio is an animated story — please enable JavaScript to watch it. — Nishanth Kumar R · dhanarajpy115@gmail.com</p></noscript>
+</body>
+</html>
